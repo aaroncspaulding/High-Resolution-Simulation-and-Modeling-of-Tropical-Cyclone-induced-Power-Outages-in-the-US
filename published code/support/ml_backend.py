@@ -47,6 +47,14 @@ if _backend == "mlx":
         def exp(x):
             return mx.exp(x)
 
+        def take(x, indices, axis=0):
+            """Take elements from array along axis"""
+            return mx.take(x, indices, axis=axis)
+
+        def max(x, axis=None):
+            """Max along axis"""
+            return mx.max(x, axis=axis)
+
         def eval(*args):
             return mx.eval(*args)
 
@@ -61,11 +69,12 @@ if _backend == "mlx":
             """Convert array to numpy"""
             import numpy as np
 
-            arr = np.array(x, copy=False)
-            return arr.astype(dtype, copy=False) if dtype is not None else arr
+            arr = np.asarray(x)
+            return arr.astype(dtype) if dtype is not None else arr
 
         float32 = mx.float32
         int8 = mx.int8
+        int32 = mx.int32
 
     except ImportError:
         raise ImportError(
@@ -127,6 +136,19 @@ elif _backend == "pytorch":
         def exp(x):
             return torch.exp(x)
 
+        def take(x, indices, axis=0):
+            """Take elements from array along axis"""
+            import numpy as np
+            if not isinstance(indices, torch.Tensor):
+                indices = torch.from_numpy(np.asarray(indices, dtype=np.int64))
+            return torch.index_select(x, axis, indices.long())
+
+        def max(x, axis=None):
+            """Max along axis"""
+            if axis is None:
+                return torch.max(x)
+            return torch.max(x, dim=axis).values
+
         def eval(*args):
             """No-op for PyTorch (MLX compatibility)"""
             pass
@@ -148,11 +170,12 @@ elif _backend == "pytorch":
             if isinstance(x, torch.Tensor):
                 arr = x.detach().cpu().numpy()
             else:
-                arr = np.array(x, copy=False)
-            return arr.astype(dtype, copy=False) if dtype is not None else arr
+                arr = np.asarray(x)
+            return arr.astype(dtype) if dtype is not None else arr
 
         float32 = torch.float32
         int8 = torch.int8
+        int32 = torch.int32
 
     except ImportError:
         raise ImportError(
