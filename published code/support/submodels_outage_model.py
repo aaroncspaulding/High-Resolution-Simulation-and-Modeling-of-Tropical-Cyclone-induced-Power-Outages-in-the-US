@@ -1,6 +1,5 @@
 from __future__ import annotations
 import ml_backend as ml
-import mlx.nn as nn
 import numpy as np
 VULNERABILITY_FEATURE_NAMES = ('roads_log', 'population_log', 'households_log', 'tract_area_log', 'svi_overall_logit', 'svi_socioeconomic_status_logit', 'svi_household_characteristics_logit', 'svi_racial_and_ethnic_minority_logit', 'svi_housing_type_and_transportation_logit')
 TERRAIN_FEATURE_NAMES = ('tree_canopy_cover', 'tree_canopy_height', 'elevation')
