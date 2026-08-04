@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.log
+data_cache/
+published code/large_data_for_demo/
