@@ -1,8 +1,0 @@
-numpy
-pandas
-geopandas
-matplotlib
-safetensors
-pyarrow
-torch
-mlx; sys_platform == "darwin"

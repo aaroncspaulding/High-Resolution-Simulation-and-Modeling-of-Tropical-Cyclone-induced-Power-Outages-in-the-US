@@ -3,8 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import numpy as np
 import pandas as pd
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_STATIC_PATH = PROJECT_ROOT / 'data_cache' / 'aggregated_static_variables.feather'
+DEFAULT_STATIC_PATH = Path(__file__).resolve().parents[1] / 'data' / 'static_variables.feather'
 
 def _build_end_idx(sorted_group_ids: np.ndarray) -> np.ndarray:
     if sorted_group_ids.size == 0:

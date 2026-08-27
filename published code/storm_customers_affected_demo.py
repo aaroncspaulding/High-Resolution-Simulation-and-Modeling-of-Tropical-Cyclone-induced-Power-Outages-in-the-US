@@ -36,9 +36,7 @@ MAX_OUTAGES_PER_KM = 40.0
 ZERO_REGION_FIXED_EFFECTS = False
 ZERO_TRACT_AREA_FEATURE = True
 TRACT_AREA_FEATURE_IDX = 3
-# Reduced batch size for PyTorch CPU backend (Linux) to prevent OOM kills
-# Original MLX value was 262144, but PyTorch uses significantly more memory
-EVAL_BATCH_SIZE = 16384
+EVAL_BATCH_SIZE = 262144
 EPS = 1e-06
 
 def parse_args() -> argparse.Namespace:
