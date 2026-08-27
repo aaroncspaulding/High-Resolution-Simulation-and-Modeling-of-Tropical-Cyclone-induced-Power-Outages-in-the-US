@@ -56,9 +56,9 @@ def load_models(served_feature_count: int, rate_feature_count: int) -> tuple[Cus
     served_model = CustomersServedLinear(np.zeros(served_feature_count, dtype=np.float32), np.ones(served_feature_count, dtype=np.float32))
     ml.load_weights(served_model, str(SERVED_WEIGHTS))
     joint_model = JointOutageModel(weather_mean=np.zeros(6, dtype=np.float32), weather_std=np.ones(6, dtype=np.float32), vulnerability_mean=np.zeros(9, dtype=np.float32), vulnerability_std=np.ones(9, dtype=np.float32), terrain_mean=np.zeros(3, dtype=np.float32), terrain_std=np.ones(3, dtype=np.float32), rate_input_mean=np.zeros(rate_feature_count, dtype=np.float32), rate_input_std=np.ones(rate_feature_count, dtype=np.float32), max_outages_per_km=MAX_OUTAGES_PER_KM)
-    joint_model.log_county_outage_scale = ml.array(np.float32(0.0), dtype=ml.float32)
-    joint_model.log_storm_peak_slope = ml.array(np.float32(0.0), dtype=ml.float32)
-    ml.load_weights(joint_model, str(JOINT_WEIGHTS), strict=False)
+    ml.register_buffer(joint_model, 'log_county_outage_scale', ml.array(np.float32(0.0), dtype=ml.float32))
+    ml.register_buffer(joint_model, 'log_storm_peak_slope', ml.array(np.float32(0.0), dtype=ml.float32))
+    ml.load_weights(joint_model, str(JOINT_WEIGHTS), strict=True)
     ml.eval(served_model, joint_model)
     return (served_model, joint_model)
 
