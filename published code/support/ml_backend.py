@@ -9,6 +9,7 @@ Default: 'mlx' on Darwin (macOS), 'pytorch' otherwise.
 from __future__ import annotations
 import os
 import sys
+from contextlib import nullcontext
 
 # Determine backend from environment or platform
 _backend = os.environ.get(
@@ -57,6 +58,9 @@ if _backend == "mlx":
 
         def eval(*args):
             return mx.eval(*args)
+
+        def inference_mode():
+            return nullcontext()
 
         def zeros(shape, dtype=None):
             return mx.zeros(shape, dtype=dtype or mx.float32)
@@ -150,8 +154,13 @@ elif _backend == "pytorch":
             return torch.max(x, dim=axis).values
 
         def eval(*args):
-            """No-op for PyTorch (MLX compatibility)"""
-            pass
+            for value in args:
+                if isinstance(value, nn_torch.Module):
+                    value.eval()
+            return args[0] if len(args) == 1 else args
+
+        def inference_mode():
+            return torch.inference_mode()
 
         def zeros(shape, dtype=None):
             if isinstance(shape, int):
@@ -161,7 +170,13 @@ elif _backend == "pytorch":
         def load_weights(model, path, strict=True):
             """Load model weights from safetensors file"""
             state_dict = load_file(str(path))
-            model.load_state_dict(state_dict, strict=strict)
+            incompatible = model.load_state_dict(state_dict, strict=strict)
+            if incompatible.missing_keys or incompatible.unexpected_keys:
+                raise RuntimeError(
+                    'Checkpoint mismatch: '
+                    f'missing={incompatible.missing_keys}, '
+                    f'unexpected={incompatible.unexpected_keys}'
+                )
 
         def as_numpy(x, dtype=None):
             """Convert tensor to numpy"""
@@ -232,12 +247,10 @@ def init_linear_weights_zero(linear_layer):
         linear_layer.weight = zeros(linear_layer.weight.shape, dtype=float32)
         linear_layer.bias = zeros(linear_layer.bias.shape, dtype=float32)
     else:  # pytorch
-        linear_layer.weight.data = torch.zeros(
-            linear_layer.weight.shape, dtype=torch.float32
-        )
-        linear_layer.bias.data = torch.zeros(
-            linear_layer.bias.shape, dtype=torch.float32
-        )
+        with torch.no_grad():
+            nn_torch.init.zeros_(linear_layer.weight)
+            if linear_layer.bias is not None:
+                nn_torch.init.zeros_(linear_layer.bias)
 
 
 def from_numpy(arr):

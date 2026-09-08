@@ -204,10 +204,12 @@ def plot_storm(county_frame: pd.DataFrame, *, storm_id: str, storm_name: str, ou
 
 def main() -> None:
     args = parse_args()
-    context = load_storm_context(args.storm_id, static_path=args.static_data, weather_data=args.weather_data, storm_tracks=args.storm_tracks, eaglei_dir=args.eaglei_dir)
-    (served_model, joint_model) = load_models(served_feature_count=int(np.asarray(context['served_features']).shape[1]), rate_feature_count=int(np.asarray(context['tract_features_cell']).shape[1]))
+    with ml.inference_mode():
+        context = load_storm_context(args.storm_id, static_path=args.static_data, weather_data=args.weather_data, storm_tracks=args.storm_tracks, eaglei_dir=args.eaglei_dir)
+        (served_model, joint_model) = load_models(served_feature_count=int(np.asarray(context['served_features']).shape[1]), rate_feature_count=int(np.asarray(context['tract_features_cell']).shape[1]))
+        county_frame = build_county_frame(context, served_model, joint_model)
     output_path = args.output if args.output is not None else default_output_path(str(context['storm_name']), str(context['storm_id']))
-    summary = plot_storm(build_county_frame(context, served_model, joint_model), storm_id=str(context['storm_id']), storm_name=str(context['storm_name']), output_path=output_path, county_file=args.county_file, storm_tracks=args.storm_tracks)
+    summary = plot_storm(county_frame, storm_id=str(context['storm_id']), storm_name=str(context['storm_name']), output_path=output_path, county_file=args.county_file, storm_tracks=args.storm_tracks)
     summary['raw_target_count'] = int(np.sum(np.asarray(context['target_mask_raw'], dtype=bool)))
     summary['raw_target_actual_peak_total'] = float(np.sum(np.clip(np.asarray(context['actual_peak'], dtype=np.float64)[np.asarray(context['target_mask_raw'], dtype=bool)], 0.0, None)))
     print(json.dumps(summary, indent=2))
